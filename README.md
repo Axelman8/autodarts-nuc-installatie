@@ -1,30 +1,32 @@
-# Herstel Autodarts Play op een Ubuntu NUC
+# Autodarts NUC installatie
 
-Voor een x86-64 NUC met Ubuntu waarop Chromium na een update `play.autodarts.com` niet meer opent. Dit pakket installeert Google Chrome en start Autodarts Play bij de volgende aanmelding schermvullend. Het bestaande Autodarts-board en de cameraconfiguratie blijven bewaard.
+Voor een Ubuntu NUC met een Intel of AMD processor. Deze installatie zet de offici�le **Autodarts Headless** op de NUC en opent **Autodarts Play** automatisch schermvullend in Google Chrome. De oude Detection 1.x wordt niet meer gebruikt.
 
-## Installeren op de NUC
+## Voor klanten: starten zonder terminalopdracht
 
-1. Klik op [**Download herstel.sh**](https://github.com/Axelman8/autodarts-nuc-installatie/releases/latest/download/herstel.sh) op de NUC. Sla het bestand op in **Downloads**.
-2. Open **Terminal** en voer uit:
+1. Download [**Start Autodarts NUC installatie**](https://github.com/Axelman8/autodarts-nuc-installatie/releases/latest/download/Start-Autodarts-NUC.desktop) op de NUC.
+2. Open **Downloads**. Klik met de rechtermuisknop op het gedownloade bestand en kies **Starten toestaan** (of **Allow Launching**).
+3. Dubbelklik op het bestand. Vul het **Ubuntu-wachtwoord** van deze NUC in en wacht op **Installatie klaar**.
+4. Herstart de NUC. Log in bij Autodarts Play met het **eigen account van de klant** en koppel diens bord.
 
-   ```bash
-   bash ~/Downloads/herstel.sh
-   ```
+Een werkende internetverbinding is nodig. De installatie kan enkele minuten duren.
 
-3. Vul het eigen Ubuntu-wachtwoord in wanneer daarom wordt gevraagd en herstart de NUC. Meld je eenmalig aan bij Autodarts Play als de website daarom vraagt.
+## Alternatief via Terminal
 
-Gebruik de terminal als de NUC meerdere gebruikersaccounts heeft vanuit het account dat normaal Autodarts op het scherm toont. Een werkende internetverbinding is nodig voor de Chrome-installatie.
+Download [herstel.sh](https://github.com/Axelman8/autodarts-nuc-installatie/releases/latest/download/herstel.sh) naar **Downloads** en voer uit:
 
-## Wat het herstel doet
+```bash
+bash ~/Downloads/herstel.sh
+```
 
-- Installeert de officiële Google Chrome Stable voor Ubuntu x86-64.
-- Bewaart bestaande Autodarts-browserstartbestanden in `~/autodarts-kiosk-backup-<datum>`.
-- Laat Chrome automatisch in kioskmodus openen op `https://play.autodarts.com`.
-- Zet de bestaande `autodarts.service` aan als die aanwezig is.
-- Laat board-ID, API-sleutel, camera-instellingen en bestaande browserprofielen ongemoeid.
+## Wat wordt ingesteld?
 
-Het programma schakelt alleen Autodarts-gerelateerde browserstarters uit. Als de NUC nog om het Ubuntu-accountwachtwoord vraagt vóór het bureaublad verschijnt, moet automatisch aanmelden afzonderlijk worden ingesteld. Een account kan de eerste keer ook opnieuw bij Autodarts Play moeten inloggen omdat Chrome een eigen browserprofiel gebruikt. Met `--password-store=basic` kan Chrome deze aanmelding zonder een GNOME-sleutelbosvenster bewaren; de lokale browsergegevens zijn dan minder beschermd tegen iemand met toegang tot het Ubuntu-account.
+- Installeert Autodarts Headless via de [offici�le installer](https://docs.autodarts.com/getting-started/detection/headless-installation/).
+- Laat de headless service automatisch opstarten, ook zonder aanmelding op het Ubuntu-bureaublad.
+- Installeert Google Chrome en start Autodarts Play na aanmelden op het Ubuntu-bureaublad in kioskmodus.
+- Zet een **Autodarts Headless Updater** op het bureaublad.
+- Verwijdert de oude menukeuze **Autodarts Browser** en bewaart de oude instellingen en startbestanden in een map `autodarts-kiosk-backup-...` in de thuismap.
+- Laat camera-instellingen en bestaande browserprofielen staan. De installatie kopieert geen Autodarts-account van een andere NUC.
 
-## Controle
+De klant koppelt zijn eigen bord en account. Als Ubuntu nog om het accountwachtwoord vraagt v��r het bureaublad verschijnt, is automatisch aanmelden een afzonderlijke Ubuntu-instelling. De headless service start wel zelfstandig.
 
-Na opnieuw opstarten moet Autodarts Play het scherm vullen. Staat er een foutpagina, controleer dan de internetverbinding met `curl -I https://play.autodarts.com`. Is de pagina zichtbaar maar worden worpen niet herkend, controleer dan `systemctl status autodarts` en de unieke board-koppeling van deze NUC.
