@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Start Autodarts NUC installatie
+Comment=Installeer Autodarts Headless en herstel Autodarts Play
+Exec=/usr/bin/gnome-terminal -- /usr/bin/bash -c "curl -fsSL https://raw.githubusercontent.com/Axelman8/autodarts-nuc-installatie/main/herstel.sh -o ~/Downloads/herstel.sh && /usr/bin/bash ~/Downloads/herstel.sh; echo; read -r -p 'Druk op Enter om dit venster te sluiten...' _"
+Icon=system-software-install
+Terminal=false
+Categories=Utility;
+
