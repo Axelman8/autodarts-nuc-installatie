@@ -166,6 +166,16 @@ chown "$target_user:$(id -gn "$target_user")" "$autostart_dir/autodarts-kiosk.de
 chmod 644 "$autostart_dir/autodarts-kiosk.desktop"
 
 say 'Headless updater op het bureaublad zetten'
+for old_updater in \
+  "$target_home/Desktop/autodarts-updater.desktop" \
+  "$target_home/Desktop/Autodarts-Updater.desktop" \
+  "$target_home/.local/share/applications/autodarts-updater.desktop" \
+  "$target_home/.local/share/applications/Autodarts-Updater.desktop"; do
+  if [[ -f $old_updater ]]; then
+    cp -a "$old_updater" "$backup_dir/$(basename "$(dirname "$old_updater")")-$(basename "$old_updater")"
+    rm -f -- "$old_updater"
+  fi
+done
 updater="$target_home/.local/bin/update-autodarts-headless.sh"
 cat > "$updater" <<'UPDATER'
 #!/usr/bin/env bash
