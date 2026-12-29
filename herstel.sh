@@ -224,6 +224,151 @@ chown "$target_user:$(id -gn "$target_user")" "$desktop_dir/Autodarts-Headless-U
 chmod 755 "$desktop_dir/Autodarts-Headless-Updater.desktop"
 as_user gio set "$desktop_dir/Autodarts-Headless-Updater.desktop" metadata::trusted true || true
 
+if { dpkg-query -W -f='${Status}' dartsapp 2>/dev/null | grep -qx 'install ok installed'; } ||
+   [[ -x /usr/bin/dartsapp || -f $target_home/.local/share/oche-darts/server.py ]]; then
+  say 'Bestaande 180 Hitters als gemaximaliseerd venster instellen'
+  hitters_launcher="$target_home/.local/bin/180-hitters-window"
+  install -d -m 755 -o "$target_user" -g "$(id -gn "$target_user")" "$target_home/.local/bin"
+
+  # Een al goed ingestelde starter kan extra schermrotatie of andere lokale
+  # instellingen bevatten. Laat die daarom staan.
+  if [[ ! -f $hitters_launcher ]] ||
+     ! grep -q -- '--app=' "$hitters_launcher" ||
+     ! grep -q 'maximized_vert,maximized_horz' "$hitters_launcher"; then
+    if [[ -f $hitters_launcher ]]; then
+      cp -a -- "$hitters_launcher" "$backup_dir/180-hitters-window"
+    fi
+    hitters_browser=/usr/bin/google-chrome-stable
+    hitters_profile="$target_home/.local/share/180-hitters/browser-profile"
+    if [[ -d $target_home/snap/chromium/common/180-hitters-profile && -x /usr/bin/chromium-browser ]]; then
+      hitters_browser=/usr/bin/chromium-browser
+      hitters_profile="$target_home/snap/chromium/common/180-hitters-profile"
+    elif [[ -d $target_home/snap/chromium/common/oche-profile && -x /usr/bin/chromium-browser ]]; then
+      hitters_browser=/usr/bin/chromium-browser
+      hitters_profile="$target_home/snap/chromium/common/oche-profile"
+    elif [[ -d /var/lib/dartsapp/kiosk-$target_uid/browser-profile ]]; then
+      hitters_profile="/var/lib/dartsapp/kiosk-$target_uid/browser-profile"
+    elif [[ -d $target_home/.local/share/oche-darts/browser-profile ]]; then
+      hitters_profile="$target_home/.local/share/oche-darts/browser-profile"
+    fi
+    install -d -m 700 -o "$target_user" -g "$(id -gn "$target_user")" "$hitters_profile"
+    {
+      printf '#!/usr/bin/env bash\nset -u\n'
+      printf 'browser=%q\nprofile=%q\n' "$hitters_browser" "$hitters_profile"
+      cat <<'HITTERS_LAUNCHER'
+url=http://127.0.0.1:8765
+if [[ -f $HOME/.config/oche-display.sh ]]; then
+  bash "$HOME/.config/oche-display.sh"
+fi
+for (( i=0; i<30; i++ )); do
+  curl --fail --silent --max-time 2 "$url/api/state" >/dev/null 2>&1 && break
+  sleep 1
+done
+"$browser" --app="$url" --start-maximized --no-first-run \
+  --no-default-browser-check --password-store=basic \
+  --disable-session-crashed-bubble --user-data-dir="$profile" &
+browser_pid=$!
+for (( i=0; i<100; i++ )); do
+  window_id=$(wmctrl -lp 2>/dev/null | awk -v pid="$browser_pid" '$3 == pid {print $1; exit}')
+  if [[ -n $window_id ]]; then
+    wmctrl -ir "$window_id" -b add,maximized_vert,maximized_horz
+    break
+  fi
+  kill -0 "$browser_pid" 2>/dev/null || break
+  sleep 0.2
+done
+wait "$browser_pid"
+HITTERS_LAUNCHER
+    } > "$hitters_launcher"
+    chown "$target_user:$(id -gn "$target_user")" "$hitters_launcher"
+    chmod 755 "$hitters_launcher"
+  fi
+
+  # Houd de venstermodus ook in de 180 Hitters bediening consistent.
+  for mode_dir in "/var/lib/dartsapp/kiosk-$target_uid" "$target_home/.local/share/oche-darts"; do
+    if [[ -d $mode_dir ]]; then
+      touch "$mode_dir/.windowed-mode"
+      chown "$target_user:$(id -gn "$target_user")" "$mode_dir/.windowed-mode"
+    fi
+  done
+
+  rewrite_hitters_shortcut() {
+    local entry=$1 temp_file
+    cp -a -- "$entry" "$backup_dir/180-$(basename "$(dirname "$entry")")-$(basename "$entry")"
+    temp_file=$(mktemp "$tmpdir/hitters-desktop.XXXXXX")
+    awk -v launcher="$hitters_launcher" '
+      { sub(/\r$/, "") }
+      /^\[Desktop Entry\]$/ { main=1 }
+      /^\[/ && $0 != "[Desktop Entry]" { main=0 }
+      main && /^Exec=/ { print "Exec=\"" launcher "\""; next }
+      { print }
+    ' "$entry" > "$temp_file"
+    cat "$temp_file" > "$entry"
+    chown "$target_user:$(id -gn "$target_user")" "$entry"
+  }
+
+  # Verander alleen bestaande autostartbestanden. Een uitgeschakelde
+  # 180 Hitters autostart blijft uit.
+  for entry in "$autostart_dir/180-hitters.desktop" \
+               "$autostart_dir/dartsapp.desktop" \
+               "$autostart_dir/oche-darts.desktop"; do
+    [[ ! -f $entry ]] || rewrite_hitters_shortcut "$entry"
+  done
+
+  hitters_desktop_found=false
+  for entry in "$desktop_dir/180-hitters.desktop" \
+               "$desktop_dir/180-Hitters.desktop" \
+               "$desktop_dir/dartsapp.desktop"; do
+    if [[ -f $entry ]]; then
+      rewrite_hitters_shortcut "$entry"
+      as_user gio set "$entry" metadata::trusted true || true
+      hitters_desktop_found=true
+    fi
+  done
+  if [[ $hitters_desktop_found == false ]]; then
+    cat > "$desktop_dir/180-Hitters.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=180 Hitters
+Exec="$hitters_launcher"
+Icon=applications-games
+Terminal=false
+Categories=Game;
+DESKTOP
+    chown "$target_user:$(id -gn "$target_user")" "$desktop_dir/180-Hitters.desktop"
+    chmod 755 "$desktop_dir/180-Hitters.desktop"
+    as_user gio set "$desktop_dir/180-Hitters.desktop" metadata::trusted true || true
+  fi
+
+  hitters_menu_found=false
+  applications_dir="$target_home/.local/share/applications"
+  install -d -m 755 -o "$target_user" -g "$(id -gn "$target_user")" "$applications_dir"
+  for entry in "$applications_dir/180-hitters.desktop" \
+               "$applications_dir/dartsapp.desktop"; do
+    if [[ -f $entry ]]; then
+      rewrite_hitters_shortcut "$entry"
+      hitters_menu_found=true
+    fi
+  done
+  if [[ $hitters_menu_found == false ]]; then
+    menu_name=180-hitters.desktop
+    [[ ! -f /usr/share/applications/dartsapp.desktop ]] || menu_name=dartsapp.desktop
+    cat > "$applications_dir/$menu_name" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=180 Hitters
+Exec="$hitters_launcher"
+Icon=applications-games
+Terminal=false
+Categories=Game;
+DESKTOP
+    chown "$target_user:$(id -gn "$target_user")" "$applications_dir/$menu_name"
+    chmod 644 "$applications_dir/$menu_name"
+  fi
+else
+  say '180 Hitters is niet geinstalleerd; bestaande Play-installatie blijft beschikbaar'
+fi
+
 say 'Klaar'
 printf 'Chrome: %s\n' "$(google-chrome-stable --version)"
 printf 'Autodarts Headless: %s\n' "$(as_user "$target_home/.local/bin/ad" --version)"

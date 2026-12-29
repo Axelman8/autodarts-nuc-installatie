@@ -24,6 +24,7 @@ bash ~/Downloads/herstel.sh
 - Installeert Autodarts Headless via de [offici�le installer](https://docs.autodarts.com/getting-started/detection/headless-installation/).
 - Laat de headless service automatisch opstarten, ook zonder aanmelding op het Ubuntu-bureaublad.
 - Installeert Google Chrome en start Autodarts Play na aanmelden op het Ubuntu-bureaublad in een gemaximaliseerd venster. Via de knoppen bovenaan kun je het venster minimaliseren, kleiner maken of sluiten, ook met een touchscreen.
+- Als 180 Hitters al op de NUC staat, opent ook dat via de bestaande snelkoppelingen in een gemaximaliseerd venster met dezelfde knoppen. De bestaande automatische opstartkeuze en het lokale browserprofiel blijven behouden.
 - Zet een **Autodarts Headless Updater** op het bureaublad.
 - Verwijdert de oude menukeuze **Autodarts Browser** en bewaart de oude instellingen en startbestanden in een map `autodarts-kiosk-backup-...` in de thuismap.
 - Laat camera-instellingen en bestaande browserprofielen staan. De installatie kopieert geen Autodarts-account van een andere NUC.
