@@ -5,9 +5,13 @@ Voor een Ubuntu NUC met een Intel of AMD processor. Deze installatie zet de offi
 ## Voor klanten: starten zonder terminalopdracht
 
 1. Download [**Start Autodarts NUC installatie**](https://github.com/Axelman8/autodarts-nuc-installatie/releases/latest/download/Start-Autodarts-NUC.desktop) op de NUC.
-2. Open **Downloads**. Klik met de rechtermuisknop op het gedownloade bestand en kies **Starten toestaan** (of **Allow Launching**).
-3. Dubbelklik op het bestand. Vul het **Ubuntu-wachtwoord** van deze NUC in en wacht op **Installatie klaar**.
-4. Herstart de NUC. Log in bij Autodarts Play met het **eigen account van de klant** en koppel diens bord.
+2. Open **Downloads**. Klik met rechts op `Start-Autodarts-NUC.desktop`, kies **Eigenschappen** en zet **Executable as Program** aan. Sluit Eigenschappen.
+3. Verplaats het bestand naar het **Bureaublad** (via **Move to... > Desktop** of door het te slepen).
+4. Klik op het pictogram op het bureaublad met rechts en kies **Starten toestaan** (**Allow Launching**). Dubbelklik daarna op het pictogram.
+5. Vul het **Ubuntu-wachtwoord** van deze NUC in en wacht tot de installatie klaar is.
+6. Herstart de NUC. Log in bij Autodarts Play met het **eigen account van de klant** en koppel diens bord.
+
+Opent het bestand in de teksteditor? Dan is stap 2 of 4 nog niet uitgevoerd; de installatie is nog niet gestart.
 
 Een werkende internetverbinding is nodig. De installatie kan enkele minuten duren.
 
