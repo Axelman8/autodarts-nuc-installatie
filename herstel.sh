@@ -224,6 +224,43 @@ chown "$target_user:$(id -gn "$target_user")" "$desktop_dir/Autodarts-Headless-U
 chmod 755 "$desktop_dir/Autodarts-Headless-Updater.desktop"
 as_user gio set "$desktop_dir/Autodarts-Headless-Updater.desktop" metadata::trusted true || true
 
+# Gebruik het officiele Linux-pakket van 180 Hitters als er nog geen aparte
+# broninstallatie voor deze gebruiker bestaat. Die broninstallatie heeft een
+# eigen server op dezelfde poort en mag niet dubbel gestart worden.
+if [[ -f $target_home/.local/share/oche-darts/server.py ]] &&
+   as_user systemctl --user is-active --quiet oche-darts.service; then
+  say 'Bestaande 180 Hitters broninstallatie behouden'
+else
+  say '180 Hitters downloaden en installeren of bijwerken'
+  hitters_package="$tmpdir/DartsApp-Ubuntu-Debian-amd64.deb"
+  hitters_checksum="$hitters_package.sha256"
+  hitters_base=https://github.com/Axelman8/180-hitters/releases/latest/download
+  curl --fail --location --show-error --silent --retry 3 \
+    "$hitters_base/DartsApp-Ubuntu-Debian-amd64.deb" -o "$hitters_package"
+  curl --fail --location --show-error --silent --retry 3 \
+    "$hitters_base/DartsApp-Ubuntu-Debian-amd64.deb.sha256" -o "$hitters_checksum"
+  (cd "$tmpdir" && sha256sum --check "$(basename "$hitters_checksum")") || fail 'De 180 Hitters download heeft niet de verwachte controlesom.'
+  [[ $(dpkg-deb -f "$hitters_package" Package) == dartsapp ]] || fail 'Het gedownloade pakket is geen 180 Hitters.'
+  [[ $(dpkg-deb -f "$hitters_package" Architecture) == amd64 ]] || fail 'Verkeerde architectuur voor 180 Hitters.'
+  hitters_new_version=$(dpkg-deb -f "$hitters_package" Version)
+  hitters_old_version=$(dpkg-query -W -f='${Version}' dartsapp 2>/dev/null || true)
+  if [[ -z $hitters_old_version ]] || dpkg --compare-versions "$hitters_new_version" gt "$hitters_old_version"; then
+    apt-get install -y --no-install-recommends "$hitters_package"
+  else
+    printf '180 Hitters %s is al bijgewerkt.\n' "$hitters_old_version"
+  fi
+  systemctl is-active --quiet dartsapp.service || fail 'De 180 Hitters service draait niet.'
+  hitters_ready=false
+  for (( i=0; i<30; i++ )); do
+    if curl --fail --silent --max-time 2 http://127.0.0.1:8765/api/state >/dev/null 2>&1; then
+      hitters_ready=true
+      break
+    fi
+    sleep 1
+  done
+  [[ $hitters_ready == true ]] || fail '180 Hitters reageert niet op poort 8765.'
+fi
+
 if { dpkg-query -W -f='${Status}' dartsapp 2>/dev/null | grep -qx 'install ok installed'; } ||
    [[ -x /usr/bin/dartsapp || -f $target_home/.local/share/oche-darts/server.py ]]; then
   say 'Bestaande 180 Hitters als gemaximaliseerd venster instellen'
