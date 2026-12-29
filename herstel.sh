@@ -130,7 +130,7 @@ if [[ -e $launcher ]]; then
   cp -a -- "$launcher" "$backup_dir/start-autodarts-browser.sh"
 fi
 
-say 'Autodarts-kiosk instellen'
+say 'Autodarts Play als verstelbaar venster instellen'
 cat > "$launcher" <<'LAUNCHER'
 #!/usr/bin/env bash
 set -u
@@ -149,21 +149,27 @@ exec /usr/bin/google-chrome-stable \
   --no-first-run \
   --no-default-browser-check \
   --disable-session-crashed-bubble \
-  --kiosk "$url"
+  --app="$url" \
+  --start-maximized
 LAUNCHER
 chmod 755 "$launcher"
 
 cat > "$autostart_dir/autodarts-kiosk.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=Autodarts Play Kiosk
-Comment=Start Autodarts Play schermvullend
+Name=Autodarts Play
+Comment=Start Autodarts Play in een verstelbaar venster
 Exec=/usr/local/bin/start-autodarts-browser.sh
 Terminal=false
 X-GNOME-Autostart-enabled=true
 DESKTOP
 chown "$target_user:$(id -gn "$target_user")" "$autostart_dir/autodarts-kiosk.desktop"
 chmod 644 "$autostart_dir/autodarts-kiosk.desktop"
+
+# Toon vensterknoppen ook bij een Ubuntu-bureaublad met touchscreen.
+as_user env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$target_uid/bus" \
+  gsettings set org.gnome.desktop.wm.preferences button-layout \
+  'appmenu:minimize,maximize,close'
 
 say 'Headless updater op het bureaublad zetten'
 for old_updater in \
@@ -209,6 +215,6 @@ say 'Klaar'
 printf 'Chrome: %s\n' "$(google-chrome-stable --version)"
 printf 'Autodarts Headless: %s\n' "$(as_user "$target_home/.local/bin/ad" --version)"
 printf 'Back-up: %s\n' "$backup_dir"
-printf 'Herstart de NUC om de kiosk te controleren. De eerste keer kan aanmelden bij Autodarts Play nodig zijn.\n'
+printf 'Herstart de NUC om Autodarts Play te controleren. De eerste keer kan aanmelden bij Autodarts Play nodig zijn.\n'
 printf 'Bestaande camera-instellingen en browserprofielen blijven bewaard. Koppel elk klantbord met het eigen Autodarts-account.\n'
 
