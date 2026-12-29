@@ -26,7 +26,7 @@ say 'Google Chrome downloaden en installeren'
 tmpdir=$(mktemp -d)
 trap 'rm -rf -- "$tmpdir"' EXIT
 apt-get update -qq
-apt-get install -y curl ca-certificates
+apt-get install -y curl ca-certificates wmctrl
 curl --fail --location --show-error --silent --retry 3 \
   https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
   -o "$tmpdir/google-chrome-stable.deb"
@@ -144,13 +144,26 @@ for (( i=0; i<60; i++ )); do
   sleep 2
 done
 
-exec /usr/bin/google-chrome-stable \
+/usr/bin/google-chrome-stable \
   --password-store=basic \
   --no-first-run \
   --no-default-browser-check \
   --disable-session-crashed-bubble \
   --app="$url" \
-  --start-maximized
+  --start-maximized &
+browser_pid=$!
+# Chrome kan een eerder bewaarde venstergrootte herstellen. Maximaliseer
+# daarom ook het daadwerkelijke venster zodra het is aangemaakt.
+for (( i=0; i<100; i++ )); do
+  window_id=$(wmctrl -lp 2>/dev/null | awk -v pid="$browser_pid" '$3 == pid {print $1; exit}')
+  if [[ -n $window_id ]]; then
+    wmctrl -ir "$window_id" -b add,maximized_vert,maximized_horz
+    break
+  fi
+  kill -0 "$browser_pid" 2>/dev/null || break
+  sleep 0.2
+done
+wait "$browser_pid"
 LAUNCHER
 chmod 755 "$launcher"
 
