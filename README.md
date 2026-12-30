@@ -9,7 +9,7 @@ Voor een Ubuntu NUC met een Intel of AMD processor. Deze installatie zet de offi
 3. Open **1-Handleiding-Autodarts-NUC.pdf** en volg de afbeeldingen en stappen. Het startbestand staat in dezelfde map.
 4. Herstart de NUC wanneer de Terminal **Klaar** meldt. Log zo nodig in bij Autodarts Play met het eigen account van de klant.
 
-De klant die de vorige versie al heeft uitgevoerd kan hetzelfde pakket opnieuw starten. De installer werkt 180 Hitters bij en herstelt op versie 1.9.91 de camera-invoer die na een korte onderbreking of bouncer kan stoppen.
+De klant die de vorige versie al heeft uitgevoerd kan hetzelfde pakket opnieuw starten. De installer werkt 180 Hitters bij en herstelt op versie 1.9.91 de camera-invoer die na een korte onderbreking of bouncer kan stoppen. Ook blijft het spel op het NUC-scherm zichtbaar wanneer de telefoon de partij bedient.
 
 Het [losse startbestand](https://github.com/Axelman8/autodarts-nuc-installatie/releases/latest/download/Start-Autodarts-NUC.desktop) blijft beschikbaar. Bij een losse download moet de klant zelf **Executable as Program** aanzetten, het bestand naar het bureaublad verplaatsen en daar **Allow Launching / Starten toestaan** kiezen. Opent het bestand in de teksteditor, dan is de installatie nog niet gestart.
 

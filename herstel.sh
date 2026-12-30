@@ -274,6 +274,34 @@ else
     elif [[ $bridge_current_sha != "$bridge_fixed_sha" ]]; then
       say 'Aangepaste 180 Hitters-installatie gevonden; camera-correctie overgeslagen'
     fi
+
+    # Het NUC-scherm moet tijdens bediening op de telefoon de partij tonen.
+    # Werk alleen de ongewijzigde 1.9.91-schermbestanden bij.
+    for screen_file in menu.js app.js; do
+      case $screen_file in
+        menu.js)
+          screen_original_sha=0e76898f4a92f09a51840506280448d016103d48ebc924530fc08e7d6ea75a23
+          screen_fixed_sha=d68d90b5bbedfaee78948f06c619887e09998556754eef625b4314dbea8431c6 ;;
+        app.js)
+          screen_original_sha=0247345f94a6a0bcf735eb678eaebf92efd5421b9628f0ac51b52baaf11a598d
+          screen_fixed_sha=dc7cb4a8d6bbe980e9a5c5ebe6100387a16432caf8ea8ec92efd403031793836 ;;
+      esac
+      screen_target="/usr/lib/dartsapp/dist/$screen_file"
+      screen_current_sha=$(sha256sum "$screen_target" | cut -d' ' -f1)
+      if [[ $screen_current_sha == "$screen_original_sha" ]]; then
+        say "180 Hitters NUC-scherm bijwerken: $screen_file"
+        screen_download="$tmpdir/$screen_file"
+        curl --fail --location --show-error --silent --retry 3 \
+          "https://raw.githubusercontent.com/Axelman8/180-hitters/5789cb41f0dd905531d49d288ee5221b936d5b5b/dist/$screen_file" \
+          -o "$screen_download"
+        printf '%s  %s\n' "$screen_fixed_sha" "$screen_download" | sha256sum --check - \
+          || fail "De 180 Hitters schermcorrectie voor $screen_file heeft niet de verwachte controlesom."
+        cp -a -- "$screen_target" "$backup_dir/$screen_file.before"
+        install -m 644 "$screen_download" "$screen_target"
+      elif [[ $screen_current_sha != "$screen_fixed_sha" ]]; then
+        say "Aangepast 180 Hitters schermbestand $screen_file gevonden; correctie overgeslagen"
+      fi
+    done
   fi
 
   hitters_ready=false
