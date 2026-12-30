@@ -251,19 +251,20 @@ else
   fi
   systemctl is-active --quiet dartsapp.service || fail 'De 180 Hitters service draait niet.'
 
-  # 1.9.91 kan na een korte Detection-timeout de camerabeurt verliezen.
-  # Gebruik uitsluitend de geteste upstream-correctie op het ongewijzigde pakket.
+  # 1.9.91 kan na een Detection-timeout of bouncer de camerabeurt verliezen.
+  # Gebruik uitsluitend de geteste upstream-correctie op bekende pakketversies.
   hitters_installed_version=$(dpkg-query -W -f='${Version}' dartsapp 2>/dev/null || true)
   if [[ $hitters_installed_version == 1.9.91 ]]; then
     bridge=/usr/lib/dartsapp/autodarts_bridge.py
     bridge_original_sha=9579bed25d5ab8b141afd250d4fe77991eda74d184c6479f2413959f4e42f2f0
-    bridge_fixed_sha=ee4cedb39391d6e7a1584bed0dac9f981548a42e5ce2577c4c902c797cc6bc44
+    bridge_previous_sha=ee4cedb39391d6e7a1584bed0dac9f981548a42e5ce2577c4c902c797cc6bc44
+    bridge_fixed_sha=5b572c6ed7badba13d28042b7fd5b1684b8b13ec061fc464080c45649701d845
     bridge_current_sha=$(sha256sum "$bridge" | cut -d' ' -f1)
-    if [[ $bridge_current_sha == "$bridge_original_sha" ]]; then
+    if [[ $bridge_current_sha == "$bridge_original_sha" || $bridge_current_sha == "$bridge_previous_sha" ]]; then
       say '180 Hitters camera-correctie voor versie 1.9.91 installeren'
       bridge_download="$tmpdir/autodarts_bridge.py"
       curl --fail --location --show-error --silent --retry 3 \
-        https://raw.githubusercontent.com/Axelman8/180-hitters/0c6c36f2a4ec91d0d324b7319c0e3323131a6f91/autodarts_bridge.py \
+        https://raw.githubusercontent.com/Axelman8/180-hitters/34f129b46c91b6ee6995fb5c6dc99713f92caf65/autodarts_bridge.py \
         -o "$bridge_download"
       printf '%s  %s\n' "$bridge_fixed_sha" "$bridge_download" | sha256sum --check - \
         || fail 'De 180 Hitters camera-correctie heeft niet de verwachte controlesom.'
