@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installeer Autodarts Headless en herstel Autodarts Play op een Ubuntu NUC.
+# Installeer Autodarts Headless, Autodarts Play en 180 Hitters op Ubuntu Desktop.
 set -Eeuo pipefail
 
 fail() { printf 'FOUT: %s\n' "$*" >&2; exit 1; }
@@ -9,10 +9,12 @@ if [[ ${EUID} -ne 0 ]]; then
   exec sudo /usr/bin/bash "$0" "$@"
 fi
 [[ -n ${SUDO_USER:-} && ${SUDO_USER} != root ]] || fail 'Start vanuit de normale Autodarts-gebruiker met sudo.'
-[[ $(dpkg --print-architecture) == amd64 ]] || fail 'Dit herstel is alleen bedoeld voor Ubuntu op een x86-64 NUC.'
+[[ $(dpkg --print-architecture) == amd64 ]] || fail 'Deze versie ondersteunt Ubuntu Desktop op 64-bit Intel/AMD (amd64). Voor ARM is een afzonderlijk 180 Hitters-pakket nodig.'
 [[ -f /etc/os-release ]] || fail 'Ubuntu is niet herkend.'
 . /etc/os-release
 [[ ${ID:-} == ubuntu ]] || fail 'Dit herstel is alleen getest voor Ubuntu.'
+[[ ${VERSION_ID:-} == 22.04 || ${VERSION_ID:-} == 24.04 ]] || fail 'Deze versie is getest op Ubuntu Desktop 22.04 en 24.04.'
+[[ -d /usr/share/xsessions || -d /usr/share/wayland-sessions ]] || fail 'Een grafische Ubuntu Desktop-sessie is nodig voor Autodarts Play en 180 Hitters.'
 
 target_user=$SUDO_USER
 target_home=$(getent passwd "$target_user" | cut -d: -f6)
@@ -464,6 +466,6 @@ say 'Klaar'
 printf 'Chrome: %s\n' "$(google-chrome-stable --version)"
 printf 'Autodarts Headless: %s\n' "$(as_user "$target_home/.local/bin/ad" --version)"
 printf 'Back-up: %s\n' "$backup_dir"
-printf 'Herstart de NUC om Autodarts Play te controleren. De eerste keer kan aanmelden bij Autodarts Play nodig zijn.\n'
+printf 'Herstart de computer om Autodarts Play te controleren. De eerste keer kan aanmelden bij Autodarts Play nodig zijn.\n'
 printf 'Bestaande camera-instellingen en browserprofielen blijven bewaard. Koppel elk klantbord met het eigen Autodarts-account.\n'
 

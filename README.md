@@ -1,6 +1,8 @@
 # Autodarts NUC installatie
 
-Voor een Ubuntu NUC met een Intel of AMD processor. Deze installatie zet de offici�le **Autodarts Headless** op de NUC en opent **Autodarts Play** automatisch in een gemaximaliseerd Chrome-venster. De oude Detection 1.x wordt niet meer gebruikt.
+Voor een pc of NUC met **Ubuntu Desktop 22.04 of 24.04** en een 64-bit Intel- of AMD-processor. Deze installatie zet de officiële **Autodarts Headless** en **180 Hitters** op de machine en opent **Autodarts Play** automatisch in een gemaximaliseerd Chrome-venster. De oude Detection 1.x wordt niet meer gebruikt.
+
+De merknaam en het model van de pc maken voor deze installatie niet uit. De huidige 180 Hitters-release is een `amd64`-pakket; ARM-computers en andere Linux-distributies zijn hiermee nog niet ondersteund. Een grafische Ubuntu Desktop-sessie, internetverbinding en voldoende USB-aansluitingen/bandbreedte voor de camera's zijn nodig. Een kale Ubuntu Server-installatie biedt geen scherm waarop Play of 180 Hitters kan openen.
 
 ## Voor klanten: pakket met plaatjes en stappenplan
 
